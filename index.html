@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitTrack - Generador de Rutinas</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- PANTALLA 0: SPLASH -->
+        <section id="screen-splash" class="screen active">
+            <div class="splash-content">
+                <div class="logo-animation">
+                    <div class="logo-circle">
+                        <i data-lucide="zap" class="zap-icon"></i>
+                    </div>
+                </div>
+                <h1><span>Fit</span>Track</h1>
+                <p>Tu entrenador inteligente personal</p>
+                <button id="btn-start-app" class="btn-primary mt-4">Empezar</button>
+            </div>
+        </section>
+
+        <header class="app-header hidden">
+            <h1><span>Fit</span>Track</h1>
+            <p id="header-subtitle">Tu entrenador inteligente personal</p>
+        </header>
+
+        <main id="app-content">
+            <!-- PANTALLA 1: CONFIGURACIÓN -->
+            <section id="screen-config" class="screen hidden">
+                <div class="card glass-card">
+                    <div class="card-header-icon">
+                        <i data-lucide="settings-2"></i>
+                        <h2>Configuración</h2>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Nivel de Intensidad</label>
+                        <select id="level">
+                            <option value="beginner">Principiante</option>
+                            <option value="intermediate">Intermedio</option>
+                            <option value="advanced">Avanzado</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label>Duración del Circuito</label>
+                        <select id="duration">
+                            <option value="5">5 minutos (Rápido)</option>
+                            <option value="10" selected>10 minutos (Estándar)</option>
+                            <option value="15">15 minutos (Intenso)</option>
+                            <option value="20">20 minutos (Pro)</option>
+                        </select>
+                    </div>
+
+                    <div class="form-group" id="target-group">
+                        <label>Grupo Muscular</label>
+                        <div class="pill-group">
+                            <div class="pill active" data-value="fullbody">Cuerpo Completo</div>
+                            <div class="pill" data-value="upper">Tren Superior</div>
+                            <div class="pill" data-value="lower">Tren Inferior</div>
+                            <div class="pill" data-value="core">Core / Abdomen</div>
+                        </div>
+                    </div>
+
+                    <div class="form-group" id="equipment-group">
+                        <label>Equipamiento Disponible</label>
+                        <div class="pill-group">
+                            <div class="pill active" data-value="none">Sin Equipo</div>
+                            <div class="pill" data-value="dumbbells">Mancuernas</div>
+                            <div class="pill" data-value="bands">Bandas</div>
+                        </div>
+                    </div>
+
+                    <button id="btn-generate" class="btn-primary">Generar Rutina</button>
+                </div>
+            </section>
+
+            <!-- PANTALLA 2: LISTADO DE RUTINA -->
+            <section id="screen-routine" class="screen hidden">
+                <div class="routine-header">
+                    <button id="btn-back-config" class="btn-icon"><i data-lucide="chevron-left"></i></button>
+                    <h2>Tu Rutina</h2>
+                </div>
+
+                <div class="stats-bar glass">
+                    <div class="stat"><span id="stat-exercises">0</span>Ejercicios</div>
+                    <div class="stat"><span id="stat-time">0</span>Minutos</div>
+                </div>
+
+                <div id="exercise-list" class="exercise-list">
+                    <!-- Dinámico -->
+                </div>
+
+                <button id="btn-start-workout" class="btn-primary">Empezar Entrenamiento</button>
+            </section>
+
+            <!-- PANTALLA 3: ENTRENAMIENTO ACTIVO -->
+            <section id="screen-workout" class="screen hidden">
+                <div class="workout-header">
+                    <div style="display: flex; justify-content: space-between; align-items: center;">
+                        <button id="btn-quit-workout" class="btn-secondary">Abandonar</button>
+                    </div>
+                    <div class="progress-container">
+                        <div id="workout-progress" class="progress-bar"></div>
+                    </div>
+                </div>
+
+                <div class="card active-exercise-card glass-card glow">
+                    <div id="current-phase" class="phase-indicator">PREPARACIÓN</div>
+                    <h3 id="current-exercise-name">Listos...</h3>
+
+                    <div id="timer-time" class="timer-display">00</div>
+
+                    <p id="next-exercise-hint" class="next-hint">Próximo: Sentadilla</p>
+                </div>
+
+                <div class="workout-controls">
+                    <button id="btn-pause" class="btn-secondary">Pausar</button>
+                    <button id="btn-skip" class="btn-secondary">Saltar</button>
+                </div>
+            </section>
+
+            <!-- PANTALLA 4: RESUMEN -->
+            <section id="screen-summary" class="screen hidden">
+                <div class="card success-card glass-card">
+                    <div class="success-icon">🏆</div>
+                    <h2>¡Misión Cumplida!</h2>
+                    <p class="text-center">Has completado tu entrenamiento con éxito. ¡Sigue así!</p>
+
+                    <div class="summary-stats mt-4">
+                        <div class="sum-stat">
+                            <i data-lucide="clock"></i>
+                            <span id="summary-time">0 min</span>
+                        </div>
+                        <div class="sum-stat">
+                            <i data-lucide="flame"></i>
+                            <span id="summary-cal">0 kcal</span>
+                        </div>
+                    </div>
+
+                    <button id="btn-home" class="btn-primary mt-4">Continuar</button>
+                </div>
+            </section>
+
+            <!-- PANTALLA 5: HISTORIAL -->
+            <section id="screen-history" class="screen hidden">
+                <div class="history-header">
+                    <h2>Tu Actividad</h2>
+                </div>
+                <div class="stats-overview">
+                    <div class="mini-card">
+                        <span class="label">Total Minutos</span>
+                        <span id="total-minutes" class="value">0</span>
+                    </div>
+                    <div class="mini-card">
+                        <span class="label">Sesiones</span>
+                        <span id="total-sessions" class="value">0</span>
+                    </div>
+                </div>
+                <div id="history-list" class="history-list">
+                    <!-- Dinámico -->
+                    <p class="empty-state">No hay entrenamientos registrados aún.</p>
+                </div>
+            </section>
+
+            <!-- PANTALLA 6: PERFIL -->
+            <section id="screen-profile" class="screen hidden">
+                <div class="profile-header">
+                    <div class="avatar">
+                        <i data-lucide="user"></i>
+                    </div>
+                    <h2 id="profile-name">Usuario</h2>
+                    <p>Nivel: Principiante</p>
+                </div>
+                <div class="card glass-card mt-4">
+                    <h3>Ajustes de Perfil</h3>
+                    <div class="form-group mt-2">
+                        <label>Nombre</label>
+                        <input type="text" id="input-name" placeholder="Tu nombre">
+                    </div>
+                    <button id="btn-save-profile" class="btn-secondary w-full">Guardar Cambios</button>
+                </div>
+            </section>
+        </main>
+
+        <!-- NAVEGACIÓN INFERIOR -->
+        <nav class="bottom-nav hidden">
+            <button class="nav-item active" data-screen="config">
+                <i data-lucide="dumbbell"></i>
+                <span>Entrenar</span>
+            </button>
+            <button class="nav-item" data-screen="history">
+                <i data-lucide="calendar"></i>
+                <span>Historial</span>
+            </button>
+            <button class="nav-item" data-screen="profile">
+                <i data-lucide="user"></i>
+                <span>Perfil</span>
+            </button>
+        </nav>
+    </div>
+
+    <script src="app.js"></script>
+    <script>
+        // Inicializar iconos de Lucide
+        lucide.createIcons();
+    </script>
+</body>
+
+</html>
